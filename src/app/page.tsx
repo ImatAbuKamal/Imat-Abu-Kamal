@@ -1,11 +1,5 @@
 
-import Navigation from "@/components/sections/Navigation";
-import HeroCarousel from "@/components/sections/HeroCarousel";
-import AboutSection from "@/components/sections/AboutSection";
-import GallerySection from "@/components/sections/GallerySection";
-import ContactSection from "@/components/sections/ContactSection";
-import RegistrationForm from "@/components/sections/RegistrationForm";
-import Footer from "@/components/sections/Footer";
+import PortfolioContainer from "@/components/PortfolioContainer";
 import { fetchPortfolioData } from "@/lib/api";
 
 export default async function Home() {
@@ -24,21 +18,5 @@ export default async function Home() {
     );
   }
 
-  return (
-    <main className="relative bg-background">
-      <Navigation />
-      
-      {/* Dynamic Sections from API */}
-      <HeroCarousel items={data.carousel} />
-      
-      <div className="space-y-0">
-        <AboutSection data={data.about} />
-        <GallerySection items={data.gallery} />
-        <RegistrationForm />
-        <ContactSection data={data.contact} />
-      </div>
-
-      <Footer data={data.footer} />
-    </main>
-  );
+  return <PortfolioContainer data={data} />;
 }

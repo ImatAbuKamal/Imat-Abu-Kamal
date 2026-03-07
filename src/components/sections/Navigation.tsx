@@ -14,7 +14,11 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-export default function Navigation() {
+interface NavigationProps {
+  onRegisterClick?: () => void;
+}
+
+export default function Navigation({ onRegisterClick }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -33,6 +37,13 @@ export default function Navigation() {
     { name: 'Gallery', href: '#gallery' },
     { name: 'Contact', href: '#contact' },
   ];
+
+  const handleRegister = (e: React.MouseEvent) => {
+    if (onRegisterClick) {
+      e.preventDefault();
+      onRegisterClick();
+    }
+  };
 
   return (
     <nav className={cn(
@@ -55,8 +66,13 @@ export default function Navigation() {
               {link.name}
             </Link>
           ))}
-          <Button asChild variant="default" size="sm" className="bg-primary hover:bg-primary/90 rounded-full px-6">
-            <Link href="#register">Register Now</Link>
+          <Button 
+            variant="default" 
+            size="sm" 
+            className="bg-primary hover:bg-primary/90 rounded-full px-6"
+            onClick={handleRegister}
+          >
+            Register Now
           </Button>
         </div>
 
@@ -86,8 +102,11 @@ export default function Navigation() {
                     </Link>
                   ))}
                   <div className="pt-6 border-t mt-4">
-                    <Button asChild className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl">
-                      <Link href="#register">Register Now</Link>
+                    <Button 
+                      className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl"
+                      onClick={handleRegister}
+                    >
+                      Register Now
                     </Button>
                   </div>
                 </div>
