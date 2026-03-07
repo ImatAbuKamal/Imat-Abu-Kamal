@@ -7,7 +7,7 @@ export interface AboutData {
 }
 
 export interface ContactData {
-  phone: string;
+  phone: string | number;
   email: string;
   address: string;
   mapUrl: string;
@@ -25,8 +25,8 @@ export interface FooterData {
 export interface GalleryItem {
   title: string;
   imageUrl: string;
-  learned: string[];
-  results: string[];
+  learned: string; // Semicolon separated string from Google Sheets
+  results: string; // Semicolon separated string from Google Sheets
 }
 
 export interface CarouselItem {
