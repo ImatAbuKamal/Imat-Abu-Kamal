@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -8,11 +7,11 @@ import { Menu, X } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
+import { DialogTitle } from "@radix-ui/react-dialog";
 
 interface NavigationProps {
   brandName: string;
@@ -93,13 +92,11 @@ export default function Navigation({ brandName, onRegisterClick }: NavigationPro
                 className="w-[85%] sm:w-[400px] border-l-0 shadow-2xl mt-[72px] h-[calc(100vh-72px)] p-0 focus:outline-none [&>button]:hidden"
                 style={{ top: 0 }}
               >
+                <VisuallyHidden.Root>
+                  <DialogTitle>Navigation Menu</DialogTitle>
+                </VisuallyHidden.Root>
                 <div className="flex flex-col h-full bg-white">
-                  <SheetHeader className="text-left px-8 py-6 border-b">
-                    <SheetTitle className="font-headline text-2xl font-bold text-primary">
-                      Menu
-                    </SheetTitle>
-                  </SheetHeader>
-                  <div className="flex flex-col flex-1 px-8 py-4 overflow-y-auto">
+                  <div className="flex flex-col flex-1 px-8 py-8 overflow-y-auto">
                     {navLinks.map((link) => (
                       <SheetClose asChild key={link.name}>
                         <a 
