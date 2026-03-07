@@ -9,6 +9,7 @@ import GallerySection from "@/components/sections/GallerySection";
 import ContactSection from "@/components/sections/ContactSection";
 import RegistrationForm from "@/components/sections/RegistrationForm";
 import Footer from "@/components/sections/Footer";
+import BackToTop from "@/components/BackToTop";
 import { PortfolioResponse } from "@/types";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
@@ -41,6 +42,8 @@ export default function PortfolioContainer({ data }: PortfolioContainerProps) {
       </div>
 
       <Footer brandName={data.about.title} data={data.footer} />
+      
+      <BackToTop />
 
       {/* Registration Form Modal */}
       <Dialog open={showForm} onOpenChange={setShowForm}>

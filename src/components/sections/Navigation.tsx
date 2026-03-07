@@ -48,8 +48,8 @@ export default function Navigation({ brandName, onRegisterClick }: NavigationPro
 
   return (
     <nav className={cn(
-      "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
-      isScrolled ? "bg-background/90 backdrop-blur-md shadow-sm py-3" : "bg-transparent"
+      "fixed top-0 left-0 right-0 z-[60] transition-all duration-300 px-6 py-4",
+      isScrolled ? "bg-background/90 backdrop-blur-md shadow-sm py-3 border-b" : "bg-transparent"
     )}>
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <a href="#home" className="font-headline text-2xl font-bold text-primary transition-opacity hover:opacity-80">
@@ -86,10 +86,14 @@ export default function Navigation({ brandName, onRegisterClick }: NavigationPro
                   <Menu className="w-6 h-6" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[80%] sm:w-[400px] border-l-0 shadow-2xl">
+              <SheetContent 
+                side="right" 
+                className="w-[80%] sm:w-[400px] border-l-0 shadow-2xl mt-[72px] h-[calc(100vh-72px)] p-6"
+                style={{ top: 0 }}
+              >
                 <SheetHeader className="text-left border-b pb-4 mb-6">
                   <SheetTitle className="font-headline text-2xl font-bold text-primary">
-                    {brandName}
+                    Menu
                   </SheetTitle>
                 </SheetHeader>
                 <div className="flex flex-col gap-4">
