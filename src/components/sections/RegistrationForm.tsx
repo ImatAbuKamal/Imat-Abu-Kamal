@@ -1,0 +1,293 @@
+
+"use client";
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { suggestRegistrationFormContent } from '@/ai/flows/registration-form-content-suggestion';
+import { submitRegistration } from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Sparkles, Loader2, Upload, CreditCard } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+const formSchema = z.object({
+  name: z.string().min(2, "Name is required"),
+  email: z.string().email("Invalid email"),
+  phone: z.string().regex(/^\+[1-9]\d{0,2}[\s-]?\(?\d{1,4}\)?[\s-]?\d{1,4}[\s-]?\d{1,9}$/, "Must start with country code (e.g. +62)"),
+  subject: z.string().min(5, "Please provide a subject"),
+  message: z.string().min(10, "Please provide a more detailed message"),
+  amount: z.coerce.number().min(10000, "Minimum amount is 10,000"),
+  photo: z.string().optional(),
+});
+
+export default function RegistrationForm() {
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      subject: "",
+      message: "",
+      amount: 50000,
+    }
+  });
+
+  const handleSuggest = async () => {
+    const purpose = "Joining NexFolio community and workshop";
+    const { name, email, phone, subject, message } = form.getValues();
+    
+    setIsSuggesting(true);
+    try {
+      const suggestions = await suggestRegistrationFormContent({
+        registrationPurpose: purpose,
+        userName: name,
+        userEmail: email,
+        userPhone: phone,
+        currentSubject: subject,
+        currentMessage: message,
+      });
+      
+      form.setValue('subject', suggestions.suggestedSubject);
+      form.setValue('message', suggestions.suggestedMessage);
+      toast({
+        title: "AI Suggestions Applied",
+        description: "We've refined your form content for a better impression.",
+      });
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "AI Assistant Busy",
+        description: "Could not generate suggestions right now.",
+      });
+    } finally {
+      setIsSuggesting(false);
+    }
+  };
+
+  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64 = reader.result as string;
+        setPhotoPreview(base64);
+        form.setValue('photo', base64);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    setIsSubmitting(true);
+    try {
+      const response = await submitRegistration({
+        ...values,
+        photoName: "user_photo.jpg"
+      });
+
+      if (response.success && response.snap_token) {
+        // Trigger Midtrans Snap
+        // @ts-ignore
+        window.snap.pay(response.snap_token, {
+          onSuccess: function(result: any) {
+            toast({ title: "Payment Successful", description: "Your registration is confirmed!" });
+          },
+          onPending: function(result: any) {
+            toast({ title: "Payment Pending", description: "Please complete your payment." });
+          },
+          onError: function(result: any) {
+            toast({ variant: "destructive", title: "Payment Failed", description: "Please try again." });
+          }
+        });
+      } else {
+        throw new Error(response.message || "Unknown error");
+      }
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Registration Failed",
+        description: err.message || "An unexpected error occurred.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <section id="register" className="py-24 px-6">
+      <div className="max-w-4xl mx-auto">
+        <Card className="border-none shadow-2xl overflow-hidden bg-white/80 backdrop-blur-sm">
+          <CardHeader className="bg-primary text-primary-foreground p-8 md:p-12 text-center">
+            <CardTitle className="text-3xl md:text-4xl mb-4 font-headline">Join NexFolio Community</CardTitle>
+            <CardDescription className="text-primary-foreground/80 text-lg">
+              Register today to access exclusive resources and connect with top-tier professionals.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-8 md:p-12">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="John Doe" {...field} className="bg-background/50" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email Address</FormLabel>
+                        <FormControl>
+                          <Input type="email" placeholder="john@example.com" {...field} className="bg-background/50" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone Number</FormLabel>
+                        <FormControl>
+                          <Input placeholder="+62 812..." {...field} className="bg-background/50" />
+                        </FormControl>
+                        <FormDescription>Include country code (e.g., +62)</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="amount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Registration Fee (IDR)</FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                            <Input type="number" {...field} className="pl-10 bg-background/50" />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <FormLabel>Message Details</FormLabel>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={handleSuggest}
+                      disabled={isSuggesting}
+                      className="text-primary border-primary/20 hover:bg-primary/5 gap-2"
+                    >
+                      {isSuggesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-secondary" />}
+                      Use AI Assistant
+                    </Button>
+                  </div>
+                  
+                  <FormField
+                    control={form.control}
+                    name="subject"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Input placeholder="Subject of registration" {...field} className="bg-background/50" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="message"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Tell us why you'd like to join..." 
+                            className="min-h-[120px] bg-background/50" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-4">
+                  <FormLabel>Profile Photo (Optional)</FormLabel>
+                  <div className="flex items-center gap-6">
+                    <div className="relative w-24 h-24 rounded-full bg-muted border-2 border-dashed border-muted-foreground/30 flex items-center justify-center overflow-hidden">
+                      {photoPreview ? (
+                        <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                      ) : (
+                        <Upload className="w-8 h-8 text-muted-foreground/30" />
+                      )}
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        onChange={onFileChange} 
+                        className="absolute inset-0 opacity-0 cursor-pointer" 
+                      />
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      <p className="font-medium text-foreground">Upload a professional photo</p>
+                      <p>JPG or PNG, max 5MB. This helps us personalize your profile.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <Button 
+                  type="submit" 
+                  className="w-full bg-primary hover:bg-primary/90 text-lg h-14 rounded-xl shadow-lg shadow-primary/20"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    "Complete Registration & Pay"
+                  )}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </div>
+    </section>
+  );
+}

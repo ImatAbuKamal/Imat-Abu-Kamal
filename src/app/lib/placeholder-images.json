@@ -1,0 +1,29 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "Tech workspace with laptop and blueprints",
+      "imageUrl": "https://picsum.photos/seed/tech1/1200/600",
+      "imageHint": "tech workspace"
+    },
+    {
+      "id": "hero-2",
+      "description": "Modern office collaboration",
+      "imageUrl": "https://picsum.photos/seed/collab1/1200/600",
+      "imageHint": "office collaboration"
+    },
+    {
+      "id": "about-me",
+      "description": "Professional profile portrait",
+      "imageUrl": "https://picsum.photos/seed/profile/400/400",
+      "imageHint": "professional portrait"
+    },
+    {
+      "id": "project-1",
+      "description": "Mobile app interface mockup",
+      "imageUrl": "https://picsum.photos/seed/app1/600/400",
+      "imageHint": "mobile app"
+    }
+  ]
+}
