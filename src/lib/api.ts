@@ -1,7 +1,6 @@
-
 import { PortfolioResponse, RegistrationSubmitInput, RegistrationSubmitOutput } from "@/types";
 
-const APPS_SCRIPT_URL = process.env.NEXT_PUBLIC_APPS_SCRIPT_URL || "https://script.google.com/macros/s/AKfycbyVv3KvzL_L4M1E6rO1Y0nI2P_R3M_O0E1V/exec";
+const APPS_SCRIPT_URL = process.env.NEXT_PUBLIC_APPS_SCRIPT_URL || "https://script.google.com/macros/s/AKfycbzWv6TE9PaSPu_Q0mk3CeFc8IdJu1-gLNwyyHx_KAgAh5i_QljrluiduWC026_LvxGvIA/exec";
 
 export async function fetchPortfolioData(): Promise<PortfolioResponse> {
   const res = await fetch(APPS_SCRIPT_URL, {
