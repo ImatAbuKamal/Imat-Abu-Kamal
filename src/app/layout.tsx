@@ -2,6 +2,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
+import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'NexFolio Connect',
@@ -23,7 +24,11 @@ export default function RootLayout({
       <body className="font-body antialiased min-h-screen">
         {children}
         <Toaster />
-        <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-XXXXX" async></script>
+        <Script 
+          src="https://app.sandbox.midtrans.com/snap/snap.js" 
+          data-client-key="SB-Mid-client-XXXXX" 
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
