@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -96,48 +96,50 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    console.log("🚀 Memulai pengiriman formulir...", values);
+    console.log("🚀 Mengirim data pendaftaran...", values);
     setIsSubmitting(true);
     
     try {
       const response = await submitRegistration(values);
-      console.log("📥 Respon dari server:", response);
+      console.log("📥 Respon Backend:", response);
 
       if (response.success && response.snap_token) {
         const snap = (window as any).snap;
         if (snap) {
-          console.log("💳 Membuka popup Midtrans Snap...");
+          console.log("💳 Membuka Midtrans Snap...");
           snap.pay(response.snap_token, {
             onSuccess: function(result: any) {
-              console.log("✅ Pembayaran sukses:", result);
-              toast({ title: "Pembayaran Berhasil", description: "Terima kasih! Pendaftaran Anda telah kami terima." });
+              console.log("✅ Pembayaran Berhasil:", result);
+              toast({ title: "Pembayaran Berhasil", description: "Pendaftaran Anda telah sukses dan tersinkron." });
               onClose?.();
             },
             onPending: function(result: any) {
-              console.log("⏳ Pembayaran tertunda:", result);
-              toast({ title: "Pembayaran Tertunda", description: "Silakan selesaikan pembayaran Anda." });
+              console.log("⏳ Pembayaran Tertunda:", result);
+              toast({ title: "Menunggu Pembayaran", description: "Silakan selesaikan pembayaran sesuai instruksi." });
+              onClose?.();
             },
             onError: function(result: any) {
-              console.error("❌ Pembayaran gagal:", result);
-              toast({ variant: "destructive", title: "Pembayaran Gagal", description: "Transaksi tidak dapat dilanjutkan." });
+              console.error("❌ Pembayaran Gagal:", result);
+              toast({ variant: "destructive", title: "Pembayaran Gagal", description: "Transaksi dibatalkan atau gagal." });
+              setIsSubmitting(false);
             },
             onClose: function() {
-              console.log("🚪 Popup pembayaran ditutup oleh pengguna.");
+              console.log("🚪 Popup Snap ditutup.");
               setIsSubmitting(false);
             }
           });
         } else {
-          throw new Error("Sistem pembayaran (Snap.js) belum termuat. Harap muat ulang halaman.");
+          throw new Error("Layanan pembayaran (Snap.js) belum siap. Silakan coba beberapa saat lagi.");
         }
       } else {
-        throw new Error(response.message || "Gagal mendapatkan token pembayaran");
+        throw new Error(response.message || "Gagal mendapatkan akses pembayaran dari server.");
       }
     } catch (err: any) {
-      console.error("🔥 Error pendaftaran:", err);
+      console.error("🔥 Error saat submit:", err);
       toast({
         variant: "destructive",
-        title: "Pendaftaran Gagal",
-        description: err.message || "Terjadi kesalahan koneksi ke server.",
+        title: "Gagal Mengirim Form",
+        description: err.message || "Terjadi gangguan koneksi.",
       });
       setIsSubmitting(false);
     }
@@ -148,12 +150,25 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
       <CardHeader className="bg-primary text-primary-foreground p-8 md:p-10 text-center relative">
         <CardTitle className="text-2xl md:text-3xl mb-2 font-headline">Bergabung dengan Kami</CardTitle>
         <CardDescription className="text-primary-foreground/80">
-          Daftar sekarang untuk mendapatkan akses eksklusif.
+          Lengkapi data untuk mendapatkan token pembayaran.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 md:p-10">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form 
+            onSubmit={(e) => {
+              console.log("Kirim formulir diklik");
+              form.handleSubmit(onSubmit, (errors) => {
+                console.error("Validasi gagal:", errors);
+                toast({
+                  variant: "destructive",
+                  title: "Data Tidak Valid",
+                  description: "Mohon periksa kembali inputan Anda.",
+                });
+              })(e);
+            }} 
+            className="space-y-6"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
@@ -193,7 +208,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                     <FormControl>
                       <Input placeholder="+62 8..." {...field} className="h-11" />
                     </FormControl>
-                    <FormDescription className="text-[10px]">Gunakan kode negara (misal: +62)</FormDescription>
+                    <FormDescription className="text-[10px]">Wajib awali dengan +62</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -281,7 +296,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                 </div>
                 <div className="text-xs text-muted-foreground">
                   <p className="font-medium text-foreground">Unggah foto profil</p>
-                  <p>JPG atau PNG, maks 5MB.</p>
+                  <p>JPG/PNG, maks 5MB.</p>
                 </div>
               </div>
             </div>
@@ -289,13 +304,13 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
             <div className="flex flex-col gap-3 pt-4">
               <Button 
                 type="submit" 
-                className="w-full h-12 text-base font-bold"
+                className="w-full h-12 text-base font-bold shadow-lg shadow-primary/20"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Memproses...
+                    Menyiapkan Pembayaran...
                   </>
                 ) : (
                   "Selesaikan & Bayar Sekarang"
