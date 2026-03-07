@@ -14,7 +14,6 @@ export default async function Home() {
     data = await fetchPortfolioData();
   } catch (err) {
     console.error("Error fetching portfolio data:", err);
-    // Return a minimal fallback or an error view
     return (
       <div className="min-h-screen flex items-center justify-center p-10 text-center">
         <div>
@@ -29,7 +28,7 @@ export default async function Home() {
     <main className="relative bg-background">
       <Navigation />
       
-      {/* Sections */}
+      {/* Dynamic Sections from API */}
       <HeroCarousel items={data.carousel} />
       
       <div className="space-y-0">

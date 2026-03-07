@@ -6,10 +6,16 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Menu, X } from 'lucide-react';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 export default function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -52,32 +58,40 @@ export default function Navigation() {
           </Button>
         </div>
 
-        {/* Mobile Toggle */}
-        <button className="md:hidden" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-          {isMobileMenuOpen ? <X /> : <Menu />}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="absolute top-full left-0 right-0 bg-background border-b md:hidden p-6 animate-in slide-in-from-top duration-300">
-          <div className="flex flex-col gap-4">
-            {navLinks.map((link) => (
-              <Link 
-                key={link.name} 
-                href={link.href} 
-                className="text-lg font-medium"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {link.name}
-              </Link>
-            ))}
-            <Button asChild className="w-full mt-2">
-              <Link href="#register" onClick={() => setIsMobileMenuOpen(false)}>Register Now</Link>
-            </Button>
-          </div>
+        {/* Mobile Sidebar Trigger (Right side) */}
+        <div className="md:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-primary">
+                <Menu className="w-6 h-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <SheetHeader className="text-left border-b pb-4 mb-6">
+                <SheetTitle className="font-headline text-2xl font-bold text-primary">
+                  NexFolio<span className="text-secondary">Connect</span>
+                </SheetTitle>
+              </SheetHeader>
+              <div className="flex flex-col gap-6">
+                {navLinks.map((link) => (
+                  <Link 
+                    key={link.name} 
+                    href={link.href} 
+                    className="text-xl font-medium hover:text-primary transition-colors py-2"
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+                <div className="pt-6 border-t mt-4">
+                  <Button asChild className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl">
+                    <Link href="#register">Register Now</Link>
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
-      )}
+      </div>
     </nav>
   );
 }
