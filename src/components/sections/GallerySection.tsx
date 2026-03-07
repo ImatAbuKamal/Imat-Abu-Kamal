@@ -28,18 +28,9 @@ export default function GallerySection({ items }: GallerySectionProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {items.map((item, index) => {
-            // Memproses data secara robust: bisa berupa array atau string
-            const learnedList = Array.isArray(item.learned)
-              ? item.learned
-              : (typeof item.learned === 'string' 
-                  ? item.learned.split(';').map(s => s.trim()).filter(s => s !== "") 
-                  : []);
-              
-            const resultsList = Array.isArray(item.results)
-              ? item.results
-              : (typeof item.results === 'string'
-                  ? item.results.split(';').map(s => s.trim()).filter(s => s !== "")
-                  : []);
+            // Data from Apps Script is now pre-split into arrays
+            const learnedList = Array.isArray(item.learned) ? item.learned : [];
+            const resultsList = Array.isArray(item.results) ? item.results : [];
 
             return (
               <Card key={index} className="overflow-hidden border-none shadow-xl group hover:shadow-2xl transition-all duration-500 rounded-[2rem] bg-white flex flex-col h-full">

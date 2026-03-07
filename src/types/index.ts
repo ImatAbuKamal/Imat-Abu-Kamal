@@ -25,8 +25,8 @@ export interface FooterData {
 export interface GalleryItem {
   title: string;
   imageUrl: string;
-  learned: string | string[]; // Mendukung string semicolon-separated atau array
-  results: string | string[]; // Mendukung string semicolon-separated atau array
+  learned: string[]; // Backend now sends this as an array
+  results: string[]; // Backend now sends this as an array
 }
 
 export interface CarouselItem {
@@ -53,7 +53,7 @@ export interface RegistrationSubmitInput {
   message?: string;
   amount: number;
   photo?: string; // base64
-  originalFileName?: string;
+  photoName?: string; // Original filename for backend
 }
 
 export interface RegistrationSubmitOutput {

@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { suggestRegistrationFormContent } from '@/ai/flows/registration-form-content-suggestion';
-import { submitRegistration, updatePaymentStatus } from '@/lib/api';
+import { submitRegistration } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -23,7 +23,7 @@ const formSchema = z.object({
   message: z.string().min(10, "Please provide a more detailed message"),
   amount: z.coerce.number().min(10000, "Minimum amount is 10,000"),
   photo: z.string().optional(),
-  originalFileName: z.string().optional(),
+  photoName: z.string().optional(),
 });
 
 interface RegistrationFormProps {
@@ -45,7 +45,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
       subject: "",
       message: "",
       amount: 50000,
-      originalFileName: "",
+      photoName: "",
     }
   });
 
@@ -89,7 +89,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
         const base64 = reader.result as string;
         setPhotoPreview(base64);
         form.setValue('photo', base64);
-        form.setValue('originalFileName', file.name);
+        form.setValue('photoName', file.name);
       };
       reader.readAsDataURL(file);
     }
@@ -105,24 +105,19 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
         if (window.snap) {
           // @ts-ignore
           window.snap.pay(response.snap_token, {
-            onSuccess: async function(result: any) {
-              if (response.order_id) {
-                await updatePaymentStatus(response.order_id, 'success', result);
-              }
+            onSuccess: function(result: any) {
+              // Status sync happens on the backend via Midtrans notification/webhook
               toast({ title: "Payment Successful", description: "Your registration is confirmed!" });
               onClose?.();
             },
-            onPending: async function(result: any) {
-              if (response.order_id) {
-                await updatePaymentStatus(response.order_id, 'pending', result);
-              }
+            onPending: function(result: any) {
               toast({ title: "Payment Pending", description: "Please complete your payment." });
             },
-            onError: async function(result: any) {
-              if (response.order_id) {
-                await updatePaymentStatus(response.order_id, 'failed', result);
-              }
+            onError: function(result: any) {
               toast({ variant: "destructive", title: "Payment Failed", description: "Please try again." });
+            },
+            onClose: function() {
+              toast({ description: "Payment popup closed." });
             }
           });
         }
