@@ -27,7 +27,7 @@ export default function Footer({ data }: FooterProps) {
           NexFolio<span className="text-secondary">Connect</span>
         </Link>
         
-        {/* Social Media Icons */}
+        {/* Social Media Icons - Filter out '#' or empty links */}
         <div className="flex gap-6 mb-14">
           {socialIcons.map(({ Icon, href }, i) => (
             href && href !== '#' && href !== '' && (

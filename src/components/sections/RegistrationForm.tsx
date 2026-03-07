@@ -18,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 const formSchema = z.object({
   name: z.string().min(2, "Name is required"),
   email: z.string().email("Invalid email"),
-  phone: z.string().regex(/^\+[1-9]\d{0,2}[\s-]?\(?\d{1,4}\)?[\s-]?\d{1,4}[\s-]?\d{1,9}$/, "Must start with country code (e.g. +62)"),
+  phone: z.string().regex(/^\+[1-9]\d{0,2}[\s-]?\(?\d{1,4}\)?[\s-]?\d{1,4}[\s-]?\d{1,4}[\s-]?\d{1,9}$/, "Must start with country code (e.g. +62)"),
   subject: z.string().min(5, "Please provide a subject"),
   message: z.string().min(10, "Please provide a more detailed message"),
   amount: z.coerce.number().min(10000, "Minimum amount is 10,000"),
@@ -141,7 +141,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
   };
 
   return (
-    <Card className="border-none shadow-2xl overflow-hidden bg-white relative">
+    <Card className="border-none shadow-none overflow-hidden bg-white relative">
       <CardHeader className="bg-primary text-primary-foreground p-8 md:p-12 text-center relative">
         <CardTitle className="text-3xl md:text-4xl mb-4 font-headline">Join Our Community</CardTitle>
         <CardDescription className="text-primary-foreground/80 text-lg">
@@ -159,7 +159,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="John Doe" {...field} className="bg-background/50" />
+                      <Input placeholder="John Doe" {...field} className="bg-background/50 h-12" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -172,7 +172,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                   <FormItem>
                     <FormLabel>Email Address</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="john@example.com" {...field} className="bg-background/50" />
+                      <Input type="email" placeholder="john@example.com" {...field} className="bg-background/50 h-12" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -188,7 +188,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                   <FormItem>
                     <FormLabel>Phone Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="+62 812..." {...field} className="bg-background/50" />
+                      <Input placeholder="+62 812..." {...field} className="bg-background/50 h-12" />
                     </FormControl>
                     <FormDescription>Include country code (e.g., +62)</FormDescription>
                     <FormMessage />
@@ -204,7 +204,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                     <FormControl>
                       <div className="relative">
                         <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                        <Input type="number" {...field} className="pl-10 bg-background/50" />
+                        <Input type="number" {...field} className="pl-10 bg-background/50 h-12" />
                       </div>
                     </FormControl>
                     <FormMessage />
@@ -235,7 +235,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input placeholder="Subject of registration" {...field} className="bg-background/50" />
+                      <Input placeholder="Subject of registration" {...field} className="bg-background/50 h-12" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -263,7 +263,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
             <div className="space-y-4">
               <FormLabel>Profile Photo (Optional)</FormLabel>
               <div className="flex items-center gap-6">
-                <div className="relative w-24 h-24 rounded-full bg-muted border-2 border-dashed border-muted-foreground/30 flex items-center justify-center overflow-hidden">
+                <div className="relative w-24 h-24 rounded-full bg-muted border-2 border-dashed border-muted-foreground/30 flex items-center justify-center overflow-hidden shrink-0">
                   {photoPreview ? (
                     <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
                   ) : (
@@ -286,7 +286,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
             <div className="flex flex-col gap-4 pt-4">
               <Button 
                 type="submit" 
-                className="w-full bg-primary hover:bg-primary/90 text-lg h-14 rounded-xl shadow-lg shadow-primary/20"
+                className="w-full bg-primary hover:bg-primary/90 text-lg h-14 rounded-xl shadow-lg shadow-primary/20 font-bold"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -302,8 +302,8 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
               {onClose && (
                 <Button 
                   type="button"
-                  variant="ghost" 
-                  className="w-full text-muted-foreground hover:text-foreground h-12 rounded-xl"
+                  variant="outline" 
+                  className="w-full text-muted-foreground hover:text-foreground h-14 rounded-xl border-dashed border-2"
                   onClick={onClose}
                   disabled={isSubmitting}
                 >
