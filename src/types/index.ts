@@ -25,8 +25,8 @@ export interface FooterData {
 export interface GalleryItem {
   title: string;
   imageUrl: string;
-  learned: string; // Semicolon separated string from Google Sheets
-  results: string; // Semicolon separated string from Google Sheets
+  learned: string | string[]; // Mendukung string semicolon-separated atau array
+  results: string | string[]; // Mendukung string semicolon-separated atau array
 }
 
 export interface CarouselItem {
