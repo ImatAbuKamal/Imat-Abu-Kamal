@@ -6,10 +6,11 @@ import Link from "next/link";
 import { Facebook, Twitter, Instagram, Linkedin, Github } from "lucide-react";
 
 interface FooterProps {
+  brandName: string;
   data: FooterData;
 }
 
-export default function Footer({ data }: FooterProps) {
+export default function Footer({ brandName, data }: FooterProps) {
   // Mapping social icons to their respective data keys
   const socialIcons = [
     { Icon: Facebook, href: data.facebook },
@@ -24,7 +25,7 @@ export default function Footer({ data }: FooterProps) {
       <div className="max-w-7xl mx-auto flex flex-col items-center">
         {/* Brand Logo */}
         <Link href="#home" className="font-headline text-3xl font-bold text-primary mb-10 transition-transform hover:scale-105 active:scale-95">
-          NexFolio<span className="text-secondary">Connect</span>
+          {brandName}
         </Link>
         
         {/* Social Media Icons - Filter out '#' or empty links */}

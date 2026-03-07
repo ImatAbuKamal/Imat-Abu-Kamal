@@ -30,7 +30,7 @@ export default function PortfolioContainer({ data }: PortfolioContainerProps) {
 
   return (
     <main className="relative bg-background">
-      <Navigation onRegisterClick={handleRegisterClick} />
+      <Navigation brandName={data.about.title} onRegisterClick={handleRegisterClick} />
       
       <HeroCarousel items={data.carousel} />
       
@@ -40,7 +40,7 @@ export default function PortfolioContainer({ data }: PortfolioContainerProps) {
         <ContactSection data={data.contact} />
       </div>
 
-      <Footer data={data.footer} />
+      <Footer brandName={data.about.title} data={data.footer} />
 
       {/* Registration Form Modal */}
       <Dialog open={showForm} onOpenChange={setShowForm}>

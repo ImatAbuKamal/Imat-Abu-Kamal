@@ -15,10 +15,11 @@ import {
 } from "@/components/ui/sheet";
 
 interface NavigationProps {
+  brandName: string;
   onRegisterClick?: () => void;
 }
 
-export default function Navigation({ onRegisterClick }: NavigationProps) {
+export default function Navigation({ brandName, onRegisterClick }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -52,7 +53,7 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
     )}>
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <a href="#home" className="font-headline text-2xl font-bold text-primary transition-opacity hover:opacity-80">
-          NexFolio<span className="text-secondary">Connect</span>
+          {brandName}
         </a>
 
         {/* Desktop Nav */}
@@ -88,7 +89,7 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
               <SheetContent side="right" className="w-[80%] sm:w-[400px] border-l-0 shadow-2xl">
                 <SheetHeader className="text-left border-b pb-4 mb-6">
                   <SheetTitle className="font-headline text-2xl font-bold text-primary">
-                    NexFolio<span className="text-secondary">Connect</span>
+                    {brandName}
                   </SheetTitle>
                 </SheetHeader>
                 <div className="flex flex-col gap-4">
