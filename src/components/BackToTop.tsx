@@ -34,7 +34,7 @@ export default function BackToTop() {
       variant="secondary"
       size="icon"
       className={cn(
-        "fixed bottom-8 right-8 z-50 rounded-full w-12 h-12 shadow-2xl transition-all duration-300 bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-1",
+        "fixed bottom-8 right-8 z-[55] rounded-full w-12 h-12 shadow-2xl transition-all duration-300 bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-1",
         isVisible ? "opacity-100 scale-100" : "opacity-0 scale-0 pointer-events-none"
       )}
       onClick={scrollToTop}

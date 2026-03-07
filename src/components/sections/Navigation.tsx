@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Menu } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -22,6 +22,7 @@ interface NavigationProps {
 export default function Navigation({ brandName, onRegisterClick }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -43,6 +44,7 @@ export default function Navigation({ brandName, onRegisterClick }: NavigationPro
     if (onRegisterClick) {
       e.preventDefault();
       onRegisterClick();
+      setIsOpen(false);
     }
   };
 
@@ -80,42 +82,43 @@ export default function Navigation({ brandName, onRegisterClick }: NavigationPro
         {/* Mobile Sidebar Trigger */}
         <div className="md:hidden">
           {mounted && (
-            <Sheet>
+            <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/5">
-                  <Menu className="w-6 h-6" />
+                <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/5 z-50">
+                  {isOpen ? <X className="w-6 h-6 animate-in spin-in-90 duration-300" /> : <Menu className="w-6 h-6 animate-in fade-in duration-300" />}
                 </Button>
               </SheetTrigger>
               <SheetContent 
                 side="right" 
-                className="w-[80%] sm:w-[400px] border-l-0 shadow-2xl mt-[72px] h-[calc(100vh-72px)] p-6"
+                className="w-[85%] sm:w-[400px] border-l-0 shadow-2xl mt-[72px] h-[calc(100vh-72px)] p-0 focus:outline-none [&>button]:hidden"
                 style={{ top: 0 }}
               >
-                <SheetHeader className="text-left border-b pb-4 mb-6">
-                  <SheetTitle className="font-headline text-2xl font-bold text-primary">
-                    Menu
-                  </SheetTitle>
-                </SheetHeader>
-                <div className="flex flex-col gap-4">
-                  {navLinks.map((link) => (
-                    <SheetClose asChild key={link.name}>
-                      <a 
-                        href={link.href} 
-                        className="text-xl font-medium hover:text-primary transition-colors py-3 border-b border-muted last:border-0"
-                      >
-                        {link.name}
-                      </a>
-                    </SheetClose>
-                  ))}
-                  <div className="pt-8 mt-4">
-                    <SheetClose asChild>
-                      <Button 
-                        className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl shadow-lg"
-                        onClick={handleRegister}
-                      >
-                        Register Now
-                      </Button>
-                    </SheetClose>
+                <div className="flex flex-col h-full bg-white">
+                  <SheetHeader className="text-left px-8 py-6 border-b">
+                    <SheetTitle className="font-headline text-2xl font-bold text-primary">
+                      Menu
+                    </SheetTitle>
+                  </SheetHeader>
+                  <div className="flex flex-col flex-1 px-8 py-4 overflow-y-auto">
+                    {navLinks.map((link) => (
+                      <SheetClose asChild key={link.name}>
+                        <a 
+                          href={link.href} 
+                          className="text-xl font-medium hover:text-primary transition-colors py-6 border-b border-muted last:border-0"
+                          onClick={() => setIsOpen(false)}
+                        >
+                          {link.name}
+                        </a>
+                      </SheetClose>
+                    ))}
+                  </div>
+                  <div className="p-8 border-t bg-background/50">
+                    <Button 
+                      className="w-full bg-primary hover:bg-primary/90 text-lg py-7 rounded-2xl shadow-lg shadow-primary/20 font-bold"
+                      onClick={handleRegister}
+                    >
+                      Register Now
+                    </Button>
                   </div>
                 </div>
               </SheetContent>
