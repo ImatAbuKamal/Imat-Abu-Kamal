@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -6,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { suggestRegistrationFormContent } from '@/ai/flows/registration-form-content-suggestion';
-import { submitRegistration } from '@/lib/api';
+import { submitRegistration, updatePaymentStatus } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -105,14 +104,23 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
         if (window.snap) {
           // @ts-ignore
           window.snap.pay(response.snap_token, {
-            onSuccess: function() {
+            onSuccess: async function(result: any) {
+              if (response.order_id) {
+                await updatePaymentStatus(response.order_id, 'success', result);
+              }
               toast({ title: "Payment Successful", description: "Your registration is confirmed!" });
               onClose?.();
             },
-            onPending: function() {
+            onPending: async function(result: any) {
+              if (response.order_id) {
+                await updatePaymentStatus(response.order_id, 'pending', result);
+              }
               toast({ title: "Payment Pending", description: "Please complete your payment." });
             },
-            onError: function() {
+            onError: async function(result: any) {
+              if (response.order_id) {
+                await updatePaymentStatus(response.order_id, 'failed', result);
+              }
               toast({ variant: "destructive", title: "Payment Failed", description: "Please try again." });
             }
           });
