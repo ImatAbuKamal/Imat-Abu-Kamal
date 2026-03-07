@@ -33,7 +33,7 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
   }, []);
 
   const navLinks = [
-    { name: 'Home', href: '#' },
+    { name: 'Home', href: '#home' },
     { name: 'About', href: '#about' },
     { name: 'Gallery', href: '#gallery' },
     { name: 'Contact', href: '#contact' },
@@ -52,7 +52,7 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
       isScrolled ? "bg-background/80 backdrop-blur-md shadow-sm py-3" : "bg-transparent"
     )}>
       <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <Link href="/" className="font-headline text-2xl font-bold text-primary">
+        <Link href="#home" className="font-headline text-2xl font-bold text-primary">
           NexFolio<span className="text-secondary">Connect</span>
         </Link>
 

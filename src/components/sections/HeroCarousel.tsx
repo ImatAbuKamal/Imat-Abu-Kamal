@@ -27,7 +27,7 @@ export default function HeroCarousel({ items }: HeroCarouselProps) {
   if (!items || items.length === 0) return null;
 
   return (
-    <section className="relative w-full h-[70vh] min-h-[500px] overflow-hidden">
+    <section id="home" className="relative w-full h-[70vh] min-h-[500px] overflow-hidden">
       <Carousel
         plugins={[plugin.current]}
         className="w-full h-full"
