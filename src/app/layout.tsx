@@ -24,10 +24,11 @@ export default function RootLayout({
       <body className="font-body antialiased min-h-screen">
         {children}
         <Toaster />
+        {/* Midtrans Snap Script - Harap ganti client-key dengan milik Anda di dashboard Midtrans */}
         <Script 
           src="https://app.sandbox.midtrans.com/snap/snap.js" 
-          data-client-key="SB-Mid-client-XXXXX" 
-          strategy="afterInteractive"
+          data-client-key="SB-Mid-client-DvosQ5Sf-y8XXeIW" 
+          strategy="beforeInteractive"
         />
       </body>
     </html>

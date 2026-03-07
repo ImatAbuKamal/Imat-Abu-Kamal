@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -18,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 const formSchema = z.object({
   name: z.string().min(2, "Nama wajib diisi"),
   email: z.string().email("Format email tidak valid"),
-  phone: z.string().regex(/^\+[1-9]\d{0,2}[\s-]?\(?\d{1,4}\)?[\s-]?\d{1,4}[\s-]?\d{1,4}[\s-]?\d{1,9}$/, "Harus diawali kode negara (contoh: +62)"),
+  phone: z.string().min(10, "Nomor telepon minimal 10 digit").startsWith("+", "Harus diawali kode negara (contoh: +62)"),
   subject: z.string().min(5, "Tuliskan subjek pendaftaran"),
   message: z.string().min(10, "Berikan pesan yang lebih detail"),
   amount: z.coerce.number().min(10000, "Minimal pembayaran adalah 10,000"),
@@ -41,7 +41,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
     defaultValues: {
       name: "",
       email: "",
-      phone: "",
+      phone: "+62",
       subject: "",
       message: "",
       amount: 50000,
@@ -96,61 +96,65 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    console.log("🚀 Memulai pengiriman formulir...", values);
     setIsSubmitting(true);
+    
     try {
       const response = await submitRegistration(values);
+      console.log("📥 Respon dari server:", response);
 
       if (response.success && response.snap_token) {
         const snap = (window as any).snap;
         if (snap) {
+          console.log("💳 Membuka popup Midtrans Snap...");
           snap.pay(response.snap_token, {
             onSuccess: function(result: any) {
-              toast({ title: "Pembayaran Berhasil", description: "Status pendaftaran Anda akan segera diperbarui!" });
+              console.log("✅ Pembayaran sukses:", result);
+              toast({ title: "Pembayaran Berhasil", description: "Terima kasih! Pendaftaran Anda telah kami terima." });
               onClose?.();
             },
             onPending: function(result: any) {
-              toast({ title: "Pembayaran Tertunda", description: "Silakan selesaikan pembayaran sesuai instruksi." });
+              console.log("⏳ Pembayaran tertunda:", result);
+              toast({ title: "Pembayaran Tertunda", description: "Silakan selesaikan pembayaran Anda." });
             },
             onError: function(result: any) {
+              console.error("❌ Pembayaran gagal:", result);
               toast({ variant: "destructive", title: "Pembayaran Gagal", description: "Transaksi tidak dapat dilanjutkan." });
             },
             onClose: function() {
-              toast({ description: "Popup pembayaran ditutup." });
+              console.log("🚪 Popup pembayaran ditutup oleh pengguna.");
+              setIsSubmitting(false);
             }
           });
         } else {
-          toast({
-            variant: "destructive",
-            title: "Snap Script Belum Siap",
-            description: "Gagal memuat sistem pembayaran Midtrans. Harap muat ulang halaman.",
-          });
+          throw new Error("Sistem pembayaran (Snap.js) belum termuat. Harap muat ulang halaman.");
         }
       } else {
-        throw new Error(response.message || "Gagal mendapatkan token pembayaran dari server");
+        throw new Error(response.message || "Gagal mendapatkan token pembayaran");
       }
     } catch (err: any) {
+      console.error("🔥 Error pendaftaran:", err);
       toast({
         variant: "destructive",
         title: "Pendaftaran Gagal",
-        description: err.message || "Terjadi kesalahan yang tidak terduga.",
+        description: err.message || "Terjadi kesalahan koneksi ke server.",
       });
-    } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
     <Card className="border-none shadow-none overflow-hidden bg-white relative">
-      <CardHeader className="bg-primary text-primary-foreground p-8 md:p-12 text-center relative">
-        <CardTitle className="text-3xl md:text-4xl mb-4 font-headline">Bergabung dengan Kami</CardTitle>
-        <CardDescription className="text-primary-foreground/80 text-lg">
-          Daftar sekarang untuk mendapatkan akses eksklusif dan terhubung dengan para profesional.
+      <CardHeader className="bg-primary text-primary-foreground p-8 md:p-10 text-center relative">
+        <CardTitle className="text-2xl md:text-3xl mb-2 font-headline">Bergabung dengan Kami</CardTitle>
+        <CardDescription className="text-primary-foreground/80">
+          Daftar sekarang untuk mendapatkan akses eksklusif.
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-8 md:p-12">
+      <CardContent className="p-6 md:p-10">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="name"
@@ -158,7 +162,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                   <FormItem>
                     <FormLabel>Nama Lengkap</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nama Anda" {...field} className="bg-background/50 h-12" />
+                      <Input placeholder="Nama Anda" {...field} className="h-11" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -171,7 +175,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                   <FormItem>
                     <FormLabel>Alamat Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="email@contoh.com" {...field} className="bg-background/50 h-12" />
+                      <Input type="email" placeholder="email@contoh.com" {...field} className="h-11" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -179,7 +183,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="phone"
@@ -187,9 +191,9 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                   <FormItem>
                     <FormLabel>Nomor WhatsApp</FormLabel>
                     <FormControl>
-                      <Input placeholder="+62 812..." {...field} className="bg-background/50 h-12" />
+                      <Input placeholder="+62 8..." {...field} className="h-11" />
                     </FormControl>
-                    <FormDescription>Gunakan kode negara (misal: +62)</FormDescription>
+                    <FormDescription className="text-[10px]">Gunakan kode negara (misal: +62)</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -203,7 +207,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                     <FormControl>
                       <div className="relative">
                         <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                        <Input type="number" {...field} className="pl-10 bg-background/50 h-12" />
+                        <Input type="number" {...field} className="pl-10 h-11" />
                       </div>
                     </FormControl>
                     <FormMessage />
@@ -212,7 +216,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
               />
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <FormLabel>Pesan & Detail</FormLabel>
                 <Button 
@@ -221,9 +225,9 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                   size="sm" 
                   onClick={handleSuggest}
                   disabled={isSuggesting}
-                  className="text-primary border-primary/20 hover:bg-primary/5 gap-2"
+                  className="text-xs h-8 gap-1.5"
                 >
-                  {isSuggesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-secondary" />}
+                  {isSuggesting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-secondary" />}
                   Gunakan AI
                 </Button>
               </div>
@@ -234,7 +238,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input placeholder="Subjek pendaftaran" {...field} className="bg-background/50 h-12" />
+                      <Input placeholder="Subjek pendaftaran" {...field} className="h-11" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -249,7 +253,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                     <FormControl>
                       <Textarea 
                         placeholder="Alasan Anda bergabung..." 
-                        className="min-h-[120px] bg-background/50" 
+                        className="min-h-[100px]" 
                         {...field} 
                       />
                     </FormControl>
@@ -259,14 +263,14 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
               />
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               <FormLabel>Foto Profil (Opsional)</FormLabel>
-              <div className="flex items-center gap-6">
-                <div className="relative w-24 h-24 rounded-full bg-muted border-2 border-dashed border-muted-foreground/30 flex items-center justify-center overflow-hidden shrink-0">
+              <div className="flex items-center gap-4">
+                <div className="relative w-16 h-16 rounded-full bg-muted border-2 border-dashed border-muted-foreground/30 flex items-center justify-center overflow-hidden shrink-0">
                   {photoPreview ? (
                     <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
                   ) : (
-                    <Upload className="w-8 h-8 text-muted-foreground/30" />
+                    <Upload className="w-6 h-6 text-muted-foreground/30" />
                   )}
                   <input 
                     type="file" 
@@ -275,22 +279,22 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                     className="absolute inset-0 opacity-0 cursor-pointer" 
                   />
                 </div>
-                <div className="text-sm text-muted-foreground">
-                  <p className="font-medium text-foreground">Unggah foto profesional</p>
+                <div className="text-xs text-muted-foreground">
+                  <p className="font-medium text-foreground">Unggah foto profil</p>
                   <p>JPG atau PNG, maks 5MB.</p>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col gap-4 pt-4">
+            <div className="flex flex-col gap-3 pt-4">
               <Button 
                 type="submit" 
-                className="w-full bg-primary hover:bg-primary/90 text-lg h-14 rounded-xl shadow-lg shadow-primary/20 font-bold"
+                className="w-full h-12 text-base font-bold"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Memproses...
                   </>
                 ) : (
@@ -298,17 +302,15 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                 )}
               </Button>
               
-              {onClose && (
-                <Button 
-                  type="button"
-                  variant="outline" 
-                  className="w-full text-muted-foreground hover:text-foreground h-14 rounded-xl border-dashed border-2"
-                  onClick={onClose}
-                  disabled={isSubmitting}
-                >
-                  Tutup
-                </Button>
-              )}
+              <Button 
+                type="button"
+                variant="outline" 
+                className="w-full h-12 text-muted-foreground border-dashed"
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
+                Close
+              </Button>
             </div>
           </form>
         </Form>
