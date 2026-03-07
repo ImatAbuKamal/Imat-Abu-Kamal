@@ -1,3 +1,4 @@
+
 import { PortfolioResponse, RegistrationSubmitInput, RegistrationSubmitOutput } from "@/types";
 
 const APPS_SCRIPT_URL = process.env.NEXT_PUBLIC_APPS_SCRIPT_URL || "https://script.google.com/macros/s/AKfycbzWv6TE9PaSPu_Q0mk3CeFc8IdJu1-gLNwyyHx_KAgAh5i_QljrluiduWC026_LvxGvIA/exec";
@@ -15,7 +16,9 @@ export async function submitRegistration(data: RegistrationSubmitInput): Promise
   const params = new URLSearchParams();
   params.append('action', 'register');
   Object.entries(data).forEach(([key, value]) => {
-    if (value !== undefined) params.append(key, value.toString());
+    if (value !== undefined && value !== null) {
+      params.append(key, value.toString());
+    }
   });
 
   const res = await fetch(APPS_SCRIPT_URL, {

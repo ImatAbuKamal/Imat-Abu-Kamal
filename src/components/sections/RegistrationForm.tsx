@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -22,6 +23,7 @@ const formSchema = z.object({
   message: z.string().min(10, "Please provide a more detailed message"),
   amount: z.coerce.number().min(10000, "Minimum amount is 10,000"),
   photo: z.string().optional(),
+  originalFileName: z.string().optional(),
 });
 
 interface RegistrationFormProps {
@@ -43,6 +45,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
       subject: "",
       message: "",
       amount: 50000,
+      originalFileName: "",
     }
   });
 
@@ -86,6 +89,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
         const base64 = reader.result as string;
         setPhotoPreview(base64);
         form.setValue('photo', base64);
+        form.setValue('originalFileName', file.name);
       };
       reader.readAsDataURL(file);
     }
@@ -94,10 +98,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     try {
-      const response = await submitRegistration({
-        ...values,
-        photoName: "user_photo.jpg"
-      });
+      const response = await submitRegistration(values);
 
       if (response.success && response.snap_token) {
         // @ts-ignore

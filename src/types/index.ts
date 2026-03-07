@@ -53,7 +53,7 @@ export interface RegistrationSubmitInput {
   message?: string;
   amount: number;
   photo?: string; // base64
-  photoName?: string;
+  originalFileName?: string;
 }
 
 export interface RegistrationSubmitOutput {
