@@ -44,7 +44,7 @@ export default function PortfolioContainer({ data }: PortfolioContainerProps) {
 
       {/* Registration Form Modal */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-4xl p-0 overflow-hidden border-none bg-transparent shadow-none">
+        <DialogContent className="max-w-2xl p-0 overflow-hidden border-none bg-transparent shadow-none">
           <VisuallyHidden.Root>
             <DialogTitle>Registration Form</DialogTitle>
           </VisuallyHidden.Root>

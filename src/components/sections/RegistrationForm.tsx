@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Sparkles, Loader2, Upload, CreditCard, X } from 'lucide-react';
+import { Sparkles, Loader2, Upload, CreditCard } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
@@ -142,16 +142,6 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
 
   return (
     <Card className="border-none shadow-2xl overflow-hidden bg-white relative">
-      {onClose && (
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          onClick={onClose} 
-          className="absolute right-4 top-4 z-20 text-primary-foreground hover:bg-white/10 rounded-full"
-        >
-          <X className="w-6 h-6" />
-        </Button>
-      )}
       <CardHeader className="bg-primary text-primary-foreground p-8 md:p-12 text-center relative">
         <CardTitle className="text-3xl md:text-4xl mb-4 font-headline">Join Our Community</CardTitle>
         <CardDescription className="text-primary-foreground/80 text-lg">
@@ -293,20 +283,34 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
               </div>
             </div>
 
-            <Button 
-              type="submit" 
-              className="w-full bg-primary hover:bg-primary/90 text-lg h-14 rounded-xl shadow-lg shadow-primary/20"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                "Complete Registration & Pay"
+            <div className="flex flex-col gap-4 pt-4">
+              <Button 
+                type="submit" 
+                className="w-full bg-primary hover:bg-primary/90 text-lg h-14 rounded-xl shadow-lg shadow-primary/20"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  "Complete Registration & Pay"
+                )}
+              </Button>
+              
+              {onClose && (
+                <Button 
+                  type="button"
+                  variant="ghost" 
+                  className="w-full text-muted-foreground hover:text-foreground h-12 rounded-xl"
+                  onClick={onClose}
+                  disabled={isSubmitting}
+                >
+                  Close
+                </Button>
               )}
-            </Button>
+            </div>
           </form>
         </Form>
       </CardContent>
