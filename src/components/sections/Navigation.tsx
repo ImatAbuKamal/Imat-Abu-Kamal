@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Menu, X } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -16,8 +16,10 @@ import {
 
 export default function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
@@ -60,36 +62,40 @@ export default function Navigation() {
 
         {/* Mobile Sidebar Trigger (Right side) */}
         <div className="md:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-primary">
-                <Menu className="w-6 h-6" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-              <SheetHeader className="text-left border-b pb-4 mb-6">
-                <SheetTitle className="font-headline text-2xl font-bold text-primary">
-                  NexFolio<span className="text-secondary">Connect</span>
-                </SheetTitle>
-              </SheetHeader>
-              <div className="flex flex-col gap-6">
-                {navLinks.map((link) => (
-                  <Link 
-                    key={link.name} 
-                    href={link.href} 
-                    className="text-xl font-medium hover:text-primary transition-colors py-2"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
-                <div className="pt-6 border-t mt-4">
-                  <Button asChild className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl">
-                    <Link href="#register">Register Now</Link>
-                  </Button>
+          {mounted ? (
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-primary">
+                  <Menu className="w-6 h-6" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+                <SheetHeader className="text-left border-b pb-4 mb-6">
+                  <SheetTitle className="font-headline text-2xl font-bold text-primary">
+                    NexFolio<span className="text-secondary">Connect</span>
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="flex flex-col gap-6">
+                  {navLinks.map((link) => (
+                    <Link 
+                      key={link.name} 
+                      href={link.href} 
+                      className="text-xl font-medium hover:text-primary transition-colors py-2"
+                    >
+                      {link.name}
+                    </Link>
+                  ))}
+                  <div className="pt-6 border-t mt-4">
+                    <Button asChild className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl">
+                      <Link href="#register">Register Now</Link>
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+              </SheetContent>
+            </Sheet>
+          ) : (
+            <div className="w-10 h-10" /> // Placeholder to maintain spacing during hydration
+          )}
         </div>
       </div>
     </nav>
