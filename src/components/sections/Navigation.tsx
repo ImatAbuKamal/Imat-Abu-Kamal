@@ -28,7 +28,7 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -49,28 +49,28 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
   return (
     <nav className={cn(
       "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
-      isScrolled ? "bg-background/80 backdrop-blur-md shadow-sm py-3" : "bg-transparent"
+      isScrolled ? "bg-background/90 backdrop-blur-md shadow-sm py-3" : "bg-transparent"
     )}>
       <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <Link href="#home" className="font-headline text-2xl font-bold text-primary">
+        <a href="#home" className="font-headline text-2xl font-bold text-primary transition-opacity hover:opacity-80">
           NexFolio<span className="text-secondary">Connect</span>
-        </Link>
+        </a>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
-            <Link 
+            <a 
               key={link.name} 
               href={link.href} 
-              className="text-sm font-medium hover:text-primary transition-colors"
+              className="text-sm font-medium hover:text-primary transition-colors cursor-pointer"
             >
               {link.name}
-            </Link>
+            </a>
           ))}
           <Button 
             variant="default" 
             size="sm" 
-            className="bg-primary hover:bg-primary/90 rounded-full px-6"
+            className="bg-primary hover:bg-primary/90 rounded-full px-6 transition-all active:scale-95"
             onClick={handleRegister}
           >
             Register Now
@@ -82,31 +82,31 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
           {mounted && (
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-primary">
+                <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/5">
                   <Menu className="w-6 h-6" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <SheetContent side="right" className="w-[80%] sm:w-[400px] border-l-0 shadow-2xl">
                 <SheetHeader className="text-left border-b pb-4 mb-6">
                   <SheetTitle className="font-headline text-2xl font-bold text-primary">
                     NexFolio<span className="text-secondary">Connect</span>
                   </SheetTitle>
                 </SheetHeader>
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-4">
                   {navLinks.map((link) => (
                     <SheetClose asChild key={link.name}>
-                      <Link 
+                      <a 
                         href={link.href} 
-                        className="text-xl font-medium hover:text-primary transition-colors py-2"
+                        className="text-xl font-medium hover:text-primary transition-colors py-3 border-b border-muted last:border-0"
                       >
                         {link.name}
-                      </Link>
+                      </a>
                     </SheetClose>
                   ))}
-                  <div className="pt-6 border-t mt-4">
+                  <div className="pt-8 mt-4">
                     <SheetClose asChild>
                       <Button 
-                        className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl"
+                        className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl shadow-lg"
                         onClick={handleRegister}
                       >
                         Register Now
