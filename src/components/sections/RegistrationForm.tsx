@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Sparkles, Loader2, Upload, CreditCard } from 'lucide-react';
+import { Sparkles, Loader2, Upload, CreditCard, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
@@ -25,7 +25,11 @@ const formSchema = z.object({
   photo: z.string().optional(),
 });
 
-export default function RegistrationForm() {
+interface RegistrationFormProps {
+  onClose?: () => void;
+}
+
+export default function RegistrationForm({ onClose }: RegistrationFormProps) {
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -125,10 +129,20 @@ export default function RegistrationForm() {
   };
 
   return (
-    <section id="register" className="py-24 px-6">
-      <div className="max-w-4xl mx-auto">
-        <Card className="border-none shadow-2xl overflow-hidden bg-white/80 backdrop-blur-sm">
-          <CardHeader className="bg-primary text-primary-foreground p-8 md:p-12 text-center">
+    <section id="register" className="py-24 px-6 relative">
+      <div className="max-w-4xl mx-auto relative">
+        <Card className="border-none shadow-2xl overflow-hidden bg-white/80 backdrop-blur-sm relative">
+          {onClose && (
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={onClose} 
+              className="absolute right-4 top-4 z-20 text-primary-foreground hover:bg-white/10 rounded-full"
+            >
+              <X className="w-6 h-6" />
+            </Button>
+          )}
+          <CardHeader className="bg-primary text-primary-foreground p-8 md:p-12 text-center relative">
             <CardTitle className="text-3xl md:text-4xl mb-4 font-headline">Join NexFolio Community</CardTitle>
             <CardDescription className="text-primary-foreground/80 text-lg">
               Register today to access exclusive resources and connect with top-tier professionals.

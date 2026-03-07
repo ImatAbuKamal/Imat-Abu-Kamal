@@ -29,6 +29,12 @@ export default function PortfolioContainer({ data }: PortfolioContainerProps) {
     }, 100);
   };
 
+  const handleCloseForm = () => {
+    setShowForm(false);
+    // Optional: scroll back to top or previous section
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <main className="relative bg-background">
       <Navigation onRegisterClick={handleRegisterClick} />
@@ -41,7 +47,7 @@ export default function PortfolioContainer({ data }: PortfolioContainerProps) {
         
         {showForm && (
           <div className="animate-in fade-in slide-in-from-bottom-10 duration-700">
-            <RegistrationForm />
+            <RegistrationForm onClose={handleCloseForm} />
           </div>
         )}
         

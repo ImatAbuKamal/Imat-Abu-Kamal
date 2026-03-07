@@ -12,6 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SheetClose,
 } from "@/components/ui/sheet";
 
 interface NavigationProps {
@@ -93,21 +94,24 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
                 </SheetHeader>
                 <div className="flex flex-col gap-6">
                   {navLinks.map((link) => (
-                    <Link 
-                      key={link.name} 
-                      href={link.href} 
-                      className="text-xl font-medium hover:text-primary transition-colors py-2"
-                    >
-                      {link.name}
-                    </Link>
+                    <SheetClose asChild key={link.name}>
+                      <Link 
+                        href={link.href} 
+                        className="text-xl font-medium hover:text-primary transition-colors py-2"
+                      >
+                        {link.name}
+                      </Link>
+                    </SheetClose>
                   ))}
                   <div className="pt-6 border-t mt-4">
-                    <Button 
-                      className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl"
-                      onClick={handleRegister}
-                    >
-                      Register Now
-                    </Button>
+                    <SheetClose asChild>
+                      <Button 
+                        className="w-full bg-primary hover:bg-primary/90 text-lg py-6 rounded-xl"
+                        onClick={handleRegister}
+                      >
+                        Register Now
+                      </Button>
+                    </SheetClose>
                   </div>
                 </div>
               </SheetContent>
