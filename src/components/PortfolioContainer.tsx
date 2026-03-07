@@ -10,6 +10,8 @@ import ContactSection from "@/components/sections/ContactSection";
 import RegistrationForm from "@/components/sections/RegistrationForm";
 import Footer from "@/components/sections/Footer";
 import { PortfolioResponse } from "@/types";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 
 interface PortfolioContainerProps {
   data: PortfolioResponse;
@@ -20,19 +22,10 @@ export default function PortfolioContainer({ data }: PortfolioContainerProps) {
 
   const handleRegisterClick = () => {
     setShowForm(true);
-    // Use a small timeout to ensure the element is rendered before scrolling
-    setTimeout(() => {
-      const element = document.getElementById("register");
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-    }, 100);
   };
 
   const handleCloseForm = () => {
     setShowForm(false);
-    // Optional: scroll back to top or previous section
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -44,17 +37,22 @@ export default function PortfolioContainer({ data }: PortfolioContainerProps) {
       <div className="space-y-0">
         <AboutSection data={data.about} />
         <GallerySection items={data.gallery} />
-        
-        {showForm && (
-          <div className="animate-in fade-in slide-in-from-bottom-10 duration-700">
-            <RegistrationForm onClose={handleCloseForm} />
-          </div>
-        )}
-        
         <ContactSection data={data.contact} />
       </div>
 
       <Footer data={data.footer} />
+
+      {/* Registration Form Modal */}
+      <Dialog open={showForm} onOpenChange={setShowForm}>
+        <DialogContent className="max-w-4xl p-0 overflow-hidden border-none bg-transparent shadow-none">
+          <VisuallyHidden.Root>
+            <DialogTitle>Registration Form</DialogTitle>
+          </VisuallyHidden.Root>
+          <div className="max-h-[90vh] overflow-y-auto rounded-3xl">
+            <RegistrationForm onClose={handleCloseForm} />
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

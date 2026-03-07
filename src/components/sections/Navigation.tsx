@@ -77,9 +77,9 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
           </Button>
         </div>
 
-        {/* Mobile Sidebar Trigger (Right side) */}
+        {/* Mobile Sidebar Trigger */}
         <div className="md:hidden">
-          {mounted ? (
+          {mounted && (
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-primary">
@@ -116,8 +116,6 @@ export default function Navigation({ onRegisterClick }: NavigationProps) {
                 </div>
               </SheetContent>
             </Sheet>
-          ) : (
-            <div className="w-10 h-10" /> // Placeholder to maintain spacing during hydration
           )}
         </div>
       </div>

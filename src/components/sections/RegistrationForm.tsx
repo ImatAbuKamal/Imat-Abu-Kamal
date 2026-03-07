@@ -101,19 +101,22 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
       });
 
       if (response.success && response.snap_token) {
-        // Trigger Midtrans Snap
         // @ts-ignore
-        window.snap.pay(response.snap_token, {
-          onSuccess: function(result: any) {
-            toast({ title: "Payment Successful", description: "Your registration is confirmed!" });
-          },
-          onPending: function(result: any) {
-            toast({ title: "Payment Pending", description: "Please complete your payment." });
-          },
-          onError: function(result: any) {
-            toast({ variant: "destructive", title: "Payment Failed", description: "Please try again." });
-          }
-        });
+        if (window.snap) {
+          // @ts-ignore
+          window.snap.pay(response.snap_token, {
+            onSuccess: function() {
+              toast({ title: "Payment Successful", description: "Your registration is confirmed!" });
+              onClose?.();
+            },
+            onPending: function() {
+              toast({ title: "Payment Pending", description: "Please complete your payment." });
+            },
+            onError: function() {
+              toast({ variant: "destructive", title: "Payment Failed", description: "Please try again." });
+            }
+          });
+        }
       } else {
         throw new Error(response.message || "Unknown error");
       }
@@ -129,179 +132,175 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
   };
 
   return (
-    <section id="register" className="py-24 px-6 relative">
-      <div className="max-w-4xl mx-auto relative">
-        <Card className="border-none shadow-2xl overflow-hidden bg-white/80 backdrop-blur-sm relative">
-          {onClose && (
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={onClose} 
-              className="absolute right-4 top-4 z-20 text-primary-foreground hover:bg-white/10 rounded-full"
-            >
-              <X className="w-6 h-6" />
-            </Button>
-          )}
-          <CardHeader className="bg-primary text-primary-foreground p-8 md:p-12 text-center relative">
-            <CardTitle className="text-3xl md:text-4xl mb-4 font-headline">Join NexFolio Community</CardTitle>
-            <CardDescription className="text-primary-foreground/80 text-lg">
-              Register today to access exclusive resources and connect with top-tier professionals.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-8 md:p-12">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Full Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="John Doe" {...field} className="bg-background/50" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email Address</FormLabel>
-                        <FormControl>
-                          <Input type="email" placeholder="john@example.com" {...field} className="bg-background/50" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+    <Card className="border-none shadow-2xl overflow-hidden bg-white relative">
+      {onClose && (
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={onClose} 
+          className="absolute right-4 top-4 z-20 text-primary-foreground hover:bg-white/10 rounded-full"
+        >
+          <X className="w-6 h-6" />
+        </Button>
+      )}
+      <CardHeader className="bg-primary text-primary-foreground p-8 md:p-12 text-center relative">
+        <CardTitle className="text-3xl md:text-4xl mb-4 font-headline">Join Our Community</CardTitle>
+        <CardDescription className="text-primary-foreground/80 text-lg">
+          Register today to access exclusive resources and connect with top-tier professionals.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="p-8 md:p-12">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="John Doe" {...field} className="bg-background/50" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email Address</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="john@example.com" {...field} className="bg-background/50" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
-                        <FormControl>
-                          <Input placeholder="+62 812..." {...field} className="bg-background/50" />
-                        </FormControl>
-                        <FormDescription>Include country code (e.g., +62)</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="amount"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Registration Fee (IDR)</FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                            <Input type="number" {...field} className="pl-10 bg-background/50" />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone Number</FormLabel>
+                    <FormControl>
+                      <Input placeholder="+62 812..." {...field} className="bg-background/50" />
+                    </FormControl>
+                    <FormDescription>Include country code (e.g., +62)</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="amount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Registration Fee (IDR)</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Input type="number" {...field} className="pl-10 bg-background/50" />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <FormLabel>Message Details</FormLabel>
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={handleSuggest}
-                      disabled={isSuggesting}
-                      className="text-primary border-primary/20 hover:bg-primary/5 gap-2"
-                    >
-                      {isSuggesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-secondary" />}
-                      Use AI Assistant
-                    </Button>
-                  </div>
-                  
-                  <FormField
-                    control={form.control}
-                    name="subject"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Input placeholder="Subject of registration" {...field} className="bg-background/50" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="message"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Textarea 
-                            placeholder="Tell us why you'd like to join..." 
-                            className="min-h-[120px] bg-background/50" 
-                            {...field} 
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="space-y-4">
-                  <FormLabel>Profile Photo (Optional)</FormLabel>
-                  <div className="flex items-center gap-6">
-                    <div className="relative w-24 h-24 rounded-full bg-muted border-2 border-dashed border-muted-foreground/30 flex items-center justify-center overflow-hidden">
-                      {photoPreview ? (
-                        <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
-                      ) : (
-                        <Upload className="w-8 h-8 text-muted-foreground/30" />
-                      )}
-                      <input 
-                        type="file" 
-                        accept="image/*" 
-                        onChange={onFileChange} 
-                        className="absolute inset-0 opacity-0 cursor-pointer" 
-                      />
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      <p className="font-medium text-foreground">Upload a professional photo</p>
-                      <p>JPG or PNG, max 5MB. This helps us personalize your profile.</p>
-                    </div>
-                  </div>
-                </div>
-
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <FormLabel>Message Details</FormLabel>
                 <Button 
-                  type="submit" 
-                  className="w-full bg-primary hover:bg-primary/90 text-lg h-14 rounded-xl shadow-lg shadow-primary/20"
-                  disabled={isSubmitting}
+                  type="button" 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleSuggest}
+                  disabled={isSuggesting}
+                  className="text-primary border-primary/20 hover:bg-primary/5 gap-2"
                 >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Processing...
-                    </>
-                  ) : (
-                    "Complete Registration & Pay"
-                  )}
+                  {isSuggesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-secondary" />}
+                  Use AI Assistant
                 </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-      </div>
-    </section>
+              </div>
+              
+              <FormField
+                control={form.control}
+                name="subject"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="Subject of registration" {...field} className="bg-background/50" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="message"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Tell us why you'd like to join..." 
+                        className="min-h-[120px] bg-background/50" 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <FormLabel>Profile Photo (Optional)</FormLabel>
+              <div className="flex items-center gap-6">
+                <div className="relative w-24 h-24 rounded-full bg-muted border-2 border-dashed border-muted-foreground/30 flex items-center justify-center overflow-hidden">
+                  {photoPreview ? (
+                    <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                  ) : (
+                    <Upload className="w-8 h-8 text-muted-foreground/30" />
+                  )}
+                  <input 
+                    type="file" 
+                    accept="image/*" 
+                    onChange={onFileChange} 
+                    className="absolute inset-0 opacity-0 cursor-pointer" 
+                  />
+                </div>
+                <div className="text-sm text-muted-foreground">
+                  <p className="font-medium text-foreground">Upload a professional photo</p>
+                  <p>JPG or PNG, max 5MB.</p>
+                </div>
+              </div>
+            </div>
+
+            <Button 
+              type="submit" 
+              className="w-full bg-primary hover:bg-primary/90 text-lg h-14 rounded-xl shadow-lg shadow-primary/20"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                "Complete Registration & Pay"
+              )}
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
   );
 }
