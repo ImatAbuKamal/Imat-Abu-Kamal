@@ -5,20 +5,21 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { suggestRegistrationFormContent } from '@/ai/flows/registration-form-content-suggestion';
 import { submitRegistration } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Sparkles, Loader2, Upload, CreditCard } from 'lucide-react';
+import { Loader2, Upload, CreditCard } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   name: z.string().min(2, "Nama wajib diisi"),
   email: z.string().email("Format email tidak valid"),
-  phone: z.string().min(10, "Nomor telepon minimal 10 digit").startsWith("+", "Harus diawali kode negara (contoh: +62)"),
+  phone: z.string().min(10, "Nomor telepon minimal 10 digit").refine((val) => val.startsWith("+"), {
+    message: "Harus diawali kode negara (contoh: +62)",
+  }),
   subject: z.string().min(5, "Tuliskan subjek pendaftaran"),
   message: z.string().min(10, "Berikan pesan yang lebih detail"),
   amount: z.coerce.number().min(10000, "Minimal pembayaran adalah 10,000"),
@@ -31,7 +32,6 @@ interface RegistrationFormProps {
 }
 
 export default function RegistrationForm({ onClose }: RegistrationFormProps) {
-  const [isSuggesting, setIsSuggesting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const { toast } = useToast();
@@ -49,41 +49,18 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
     }
   });
 
-  const handleSuggest = async () => {
-    const purpose = "Pendaftaran komunitas NexFolio dan workshop";
-    const { name, email, phone, subject, message } = form.getValues();
-    
-    setIsSuggesting(true);
-    try {
-      const suggestions = await suggestRegistrationFormContent({
-        registrationPurpose: purpose,
-        userName: name,
-        userEmail: email,
-        userPhone: phone,
-        currentSubject: subject,
-        currentMessage: message,
-      });
-      
-      form.setValue('subject', suggestions.suggestedSubject);
-      form.setValue('message', suggestions.suggestedMessage);
-      toast({
-        title: "Saran AI Diterapkan",
-        description: "Isi form Anda telah disempurnakan oleh asisten AI.",
-      });
-    } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Asisten AI Sibuk",
-        description: "Gagal membuat saran saat ini.",
-      });
-    } finally {
-      setIsSuggesting(false);
-    }
-  };
-
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          variant: "destructive",
+          title: "File Terlalu Besar",
+          description: "Maksimal ukuran foto adalah 5MB.",
+        });
+        return;
+      }
+
       const reader = new FileReader();
       reader.onloadend = () => {
         const base64 = reader.result as string;
@@ -96,7 +73,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    console.log("🚀 Mengirim data pendaftaran...", values);
+    console.log("🚀 Memulai proses pendaftaran...", values);
     setIsSubmitting(true);
     
     try {
@@ -129,7 +106,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
             }
           });
         } else {
-          throw new Error("Layanan pembayaran (Snap.js) belum siap. Silakan coba beberapa saat lagi.");
+          throw new Error("Layanan pembayaran (Snap.js) belum siap. Silakan muat ulang halaman.");
         }
       } else {
         throw new Error(response.message || "Gagal mendapatkan akses pembayaran dari server.");
@@ -139,7 +116,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
       toast({
         variant: "destructive",
         title: "Gagal Mengirim Form",
-        description: err.message || "Terjadi gangguan koneksi.",
+        description: err.message || "Terjadi gangguan koneksi ke server.",
       });
       setIsSubmitting(false);
     }
@@ -150,7 +127,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
       <CardHeader className="bg-primary text-primary-foreground p-8 md:p-10 text-center relative">
         <CardTitle className="text-2xl md:text-3xl mb-2 font-headline">Bergabung dengan Kami</CardTitle>
         <CardDescription className="text-primary-foreground/80">
-          Lengkapi data untuk mendapatkan token pembayaran.
+          Lengkapi data di bawah untuk mendapatkan akses pembayaran.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 md:p-10">
@@ -208,7 +185,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                     <FormControl>
                       <Input placeholder="+62 8..." {...field} className="h-11" />
                     </FormControl>
-                    <FormDescription className="text-[10px]">Wajib awali dengan +62</FormDescription>
+                    <FormDescription className="text-[10px]">Gunakan format kode negara (contoh: +62)</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -231,22 +208,8 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
               />
             </div>
 
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <FormLabel>Pesan & Detail</FormLabel>
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={handleSuggest}
-                  disabled={isSuggesting}
-                  className="text-xs h-8 gap-1.5"
-                >
-                  {isSuggesting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-secondary" />}
-                  Gunakan AI
-                </Button>
-              </div>
-              
+            <div className="space-y-4">
+              <FormLabel>Pesan & Detail Pendaftaran</FormLabel>
               <FormField
                 control={form.control}
                 name="subject"
@@ -267,8 +230,8 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                   <FormItem>
                     <FormControl>
                       <Textarea 
-                        placeholder="Alasan Anda bergabung..." 
-                        className="min-h-[100px]" 
+                        placeholder="Alasan Anda bergabung atau detail proyek..." 
+                        className="min-h-[120px]" 
                         {...field} 
                       />
                     </FormControl>
@@ -295,8 +258,8 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                   />
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  <p className="font-medium text-foreground">Unggah foto profil</p>
-                  <p>JPG/PNG, maks 5MB.</p>
+                  <p className="font-medium text-foreground">Klik untuk unggah foto</p>
+                  <p>Format JPG/PNG, maksimal 5MB.</p>
                 </div>
               </div>
             </div>
@@ -310,7 +273,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Menyiapkan Pembayaran...
+                    Menghubungkan Midtrans...
                   </>
                 ) : (
                   "Selesaikan & Bayar Sekarang"
@@ -324,7 +287,7 @@ export default function RegistrationForm({ onClose }: RegistrationFormProps) {
                 onClick={onClose}
                 disabled={isSubmitting}
               >
-                Close
+                Tutup
               </Button>
             </div>
           </form>
